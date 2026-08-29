@@ -1,4 +1,4 @@
-# Planets Sandbox
+# Planets Sandbox Remastered
 
 A browser-based gravity playground where you can build, alter, and explore planetary systems.
 
@@ -41,6 +41,7 @@ Then visit `http://127.0.0.1:4173`.
 - Editable 0–100× natural magnetic fields for every built-in or spawned body, with hover-visible blue magnetospheres
 - Camera panning, pointer-centered zooming, focus, and fit-to-system controls
 - Double-click tracking camera that continuously follows a moving planet, moon, or star until the player pans away
+- A compact camera chip shows the current selection and lets you start or stop following it explicitly
 - Fast pointer-centered manual zoom; creating an impact or orbit never moves or zooms the camera automatically
 - Move Bodies mode: press `T`, then drag any planet, moon, or star while preserving its velocity; attached moons move with their parent
 - Configurable trails, labels, grid, and velocity vectors
@@ -88,5 +89,7 @@ The included artwork features the Sun, eight major planets, orbital paths, an as
 ## Simulation scope
 
 The physics model is two-dimensional, so orbital inclination and three-dimensional axial tilt are not simulated. The built-in system includes the major moons used for gameplay rather than every known minor satellite. Close-orbit accuracy is prioritized automatically; at very high requested speeds the game slows simulated-time throughput instead of taking unstable oversized physics steps.
+
+This is an indie browser simulation, not a claim of feature or fidelity parity with Universe Sandbox. It favors readable interactions and playful orbital experiments over exhaustive astrophysical modeling.
 
 Planet graphics are deliberately enlarged so they remain clickable; gravitational calculations use their true positions and physical radii. A visually close pass can therefore still be millions of kilometres away. The simulator does not fake capture: a flyby becomes a permanent orbit only when a collision, tidal event, or multi-body encounter removes enough orbital energy.

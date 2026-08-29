@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#050914" />
-    <title>Planets Sandbox</title>
+    <title>Planets Sandbox Remastered</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -16,7 +16,7 @@
           <div class="brand-shade"></div>
           <button class="mobile-settings-close" id="closeSettings" aria-label="Close settings">×</button>
           <div class="brand-copy">
-            <p class="studio-mark">TRIPLE A STUDIO PRESENTS</p>
+            <p class="studio-mark">AN INDIE ORBITAL PLAYGROUND</p>
             <p class="eyebrow">INTERACTIVE GRAVITY LAB</p>
             <h1>Planets<br /><span>Sandbox</span></h1>
           </div>
@@ -138,6 +138,10 @@
           <div class="hud-stat hide-small"><span>ZOOM</span><strong id="zoomValue">100%</strong></div>
         </div>
         <div class="scale-indicator"><span id="scaleBar"></span><label id="scaleLabel">1 AU</label></div>
+        <div class="camera-chip" id="cameraChip" hidden>
+          <span id="cameraChipText">Earth selected</span>
+          <button id="cameraAction" type="button">Follow</button>
+        </div>
         <div class="mode-hint" id="modeHint" hidden>Choose an object and target from the New Planet menu · Esc to cancel</div>
         <div class="toast" id="toast" role="status"></div>
         <div class="canvas-credit">NASA/JPL imagery · visual sizes enhanced · physics uses true distances · Scroll to zoom</div>
@@ -175,7 +179,7 @@
             <label class="range-field"><div class="range-label"><span>Impact speed</span><output id="impactSpeedValue">Medium</output></div><input id="impactSpeed" type="range" min="1" max="3" value="2" /></label>
           </div>
           <div class="launch-options orbit-options" id="orbitOptions" hidden>
-            <label class="range-field"><div class="range-label"><span>Accentuary / Eccentricity</span><output id="eccentricityValue">0.00</output></div><input id="eccentricity" type="range" min="0" max="80" value="0" /></label>
+            <label class="range-field"><div class="range-label"><span>Orbit eccentricity</span><output id="eccentricityValue">0.00</output></div><input id="eccentricity" type="range" min="0" max="80" value="0" /></label>
             <p class="option-help">0 is circular. Higher values bring the object close at periapsis and far away at apoapsis.</p>
             <label class="stacked-field">Orbit direction<select id="orbitDirection"><option value="prograde">Prograde</option><option value="retrograde">Retrograde</option></select></label>
             <div class="orbit-readout"><small>ORBIT DISTANCE</small><strong id="orbitDistanceValue">Move the mouse to choose</strong><span id="orbitRangeValue">Periapsis and apoapsis will appear on the canvas.</span></div>

@@ -1426,6 +1426,7 @@
     drawRocheZones();
     drawTrails();
     [...state.bodies].sort((a, b) => a.mass - b.mass).forEach(drawBody);
+    drawLaunchTargetGuide();
     drawBinaryBarycenters();
     drawMoveGuide();
     drawLabels();
@@ -1529,7 +1530,15 @@
       : `${state.speedDays} days/s`;
     ui.playPause.textContent = state.running ? "Ⅱ" : "▶";
     ui.playPause.setAttribute("aria-label", state.running ? "Pause simulation" : "Continue simulation");
-    const inspected = selectedBody();
+    const selected = selectedBody();
+    ui.cameraChip.hidden = !selected;
+    if (selected) {
+      const following = state.followBodyId === selected.id;
+      ui.cameraChipText.textContent = following ? `Following ${selected.name}` : `${selected.name} selected`;
+      ui.cameraAction.textContent = following ? "Stop following" : "Follow";
+      ui.cameraAction.setAttribute("aria-label", following ? `Stop following ${selected.name}` : `Follow ${selected.name}`);
+    }
+    const inspected = selected;
     if (inspected?.tidalStress > 0) {
       ui.bodySummary.textContent = `Tidal stretching ${Math.round(inspected.tidalStress * 100)}%`;
       ui.bodySummary.dataset.tidal = "true";
@@ -1559,13 +1568,14 @@
 
   function focusBody(body = selectedBody()) {
     if (!body) return;
+    selectBody(body);
     state.followBodyId = body.id;
     state.camera.x = body.x;
     state.camera.y = body.y;
     const children = state.bodies.filter((candidate) => candidate.parentId === body.id);
     if (children.length) {
       const farthest = Math.max(...children.map((child) => Math.hypot(child.x - body.x, child.y - body.y)));
-      state.camera.zoom = clamp(Math.min(state.viewport.width, state.viewport.height) * .38 / Math.max(farthest, body.collisionRadius * 8), 90, 250000);
+      state.camera.zoom = clamp(Math.min(state.viewport.width, state.viewport.height) * .34 / Math.max(farthest, body.collisionRadius * 8), 1.5, 250000);
     } else {
       state.camera.zoom = clamp(Math.max(state.camera.zoom, 32 / body.collisionRadius), 90, 250000);
     }
@@ -1806,6 +1816,7 @@
   }
 
   function cancelOrbitPlacement() {
+    if (!state.orbitPlacement) return;
     state.orbitPlacement = false;
     state.running = state.resumeAfterOrbit;
     updateInteractionHint();
@@ -1858,6 +1869,25 @@
       ui.systemRoster.append(button);
     }
     ui.launchAtTarget.disabled = !state.launchTargetId || !state.bodies.length;
+  }
+
+  function drawLaunchTargetGuide() {
+    if (!ui.launchPanel.classList.contains("open") || state.orbitPlacement) return;
+    const target = state.bodies.find((body) => body.id === state.launchTargetId);
+    if (!target) return;
+    const point = bodyDisplayPoint(target);
+    const radius = visualRadius(target) + 15 + Math.sin(performance.now() / 260) * 2;
+    ctx.save();
+    ctx.strokeStyle = "rgba(102,206,255,.9)";
+    ctx.fillStyle = "rgba(169,226,255,.95)";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([7, 5]);
+    ctx.beginPath(); ctx.arc(point.x, point.y, radius, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = "700 9px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("SPAWN TARGET", point.x, point.y - radius - 9);
+    ctx.restore();
   }
 
   function launchAtSelectedTarget() {
@@ -2210,6 +2240,16 @@
       if (body && Number.isFinite(velocity)) body.vy = velocity;
     });
     ui.focusBody.addEventListener("click", () => focusBody());
+    ui.cameraAction.addEventListener("click", () => {
+      const body = selectedBody();
+      if (!body) return;
+      if (state.followBodyId === body.id) {
+        state.followBodyId = null;
+        toast(`Camera released from ${body.name}`);
+      } else {
+        focusBody(body);
+      }
+    });
     ui.deleteBody.addEventListener("click", () => {
       const body = selectedBody();
       if (!body) return;
@@ -2225,7 +2265,7 @@
     ui.closeHelp.addEventListener("click", () => ui.helpDialog.close());
     ui.mobilePanelButton.addEventListener("click", () => {
       ui.controlPanel.classList.toggle("open");
-      ui.mobilePanelButton.setAttribute("aria-label", "Open settings");
+      ui.mobilePanelButton.setAttribute("aria-label", ui.controlPanel.classList.contains("open") ? "Close settings" : "Open settings");
     });
     ui.closeSettings.addEventListener("click", () => {
       ui.controlPanel.classList.remove("open");
@@ -2239,6 +2279,7 @@
     });
     window.addEventListener("keydown", (event) => {
       if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+      if (ui.helpDialog.open && event.key !== "Escape") return;
       if (event.code === "Space") { event.preventDefault(); state.running = !state.running; }
       if (event.key.toLowerCase() === "a") openLauncher();
       if (event.key.toLowerCase() === "t") toggleMoveMode();
